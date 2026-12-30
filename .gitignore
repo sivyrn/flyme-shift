@@ -1,0 +1,11 @@
+/target/
+/.flyme-shift/
+/Flyme Shift.app/
+*.dmg
+*.part
+*.tmp
+.DS_Store
+.env
+.env.*
+.vscode/
+.idea/

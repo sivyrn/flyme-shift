@@ -1,0 +1,39 @@
+[package]
+name = "flyme-shift"
+version = "0.1.0"
+edition = "2021"
+authors = ["Sivyrn"]
+license = "GPL-3.0-only"
+readme = "README.md"
+repository = "https://github.com/sivyrn/flyme-shift"
+description = "Flyme Shift by Sivyrn — macOS Flyme 系统安全升降级与基带备份线刷工具 (Rust)"
+
+[dependencies]
+axum = "0.7"
+brotli = "7"
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4", features = ["derive"] }
+dirs = "5"
+futures-util = "0.3"
+hex = "0.4"
+libc = "0.2"
+md-5 = "0.10"
+objc = "0.2"
+regex = "1"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream", "json"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tao = "0.30"
+tempfile = "3"
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+tokio-stream = { version = "0.1", features = ["sync"] }
+tower-http = { version = "0.5", features = ["cors"] }
+wry = "0.47"
+zip = "2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

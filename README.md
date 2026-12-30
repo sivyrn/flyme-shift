@@ -1,0 +1,123 @@
+# Flyme Shift
+
+**Flyme Shift by Sivyrn** —— 基于 Rust 构建的 macOS 原生 Flyme 系统安全升降级、基带备份与自动 Root 线刷工具（当前固件目录与底层校验针对 **魅族 17 Pro / SM8250** 实机验证）。
+
+## 核心特性
+
+- **原生 macOS 桌面体验**：基于 `tao` + `wry` 驱动 Cocoa `NSWindow` + `WKWebView`，后端采用本地 `axum` HTTP API + SSE 实时事件流，也支持浏览器调试模式与完整 CLI。
+- **编译期硬编码安全门禁**（[src/safety.rs](src/safety.rs)）：
+  - **21 项永久禁写黑名单**：`modemst1/2`、`fsg`、`fsc`、`persist`、`proinfo`、`devinfo`、`frp`、`keystore` 等基带、IMEI 与机身校准分区在任何模式下严禁擦除或写入。
+  - **17 项底层引导链保护**：同大版本刷机默认跳过；跨大版本存在高通 PIL/XPU 内存表偏移时，仅在全套通过 MBN v6 `ARB == 0` 校验后按严格原子顺序一次写齐 11 项底层引导分区，禁止单刷子集。
+  - **多重防误刷校验**：机型精确匹配、Bootloader 解锁状态检测、CLI 默认 `--dry-run`（需显式传入 `--execute` 及双确认参数才写入真机）。
+- **纯 Rust Block OTA 解包引擎**（[src/sdat2img.rs](src/sdat2img.rs)）：内置 `brotli` 解压与 `sdat2img` 镜像重建，原子写入并校验 `ext4` (`0xEF53`) 与 `EROFS` (`0xE0F5E1E2`, Flyme 10+) 超级块魔数。
+- **原厂规格动态分区与 MBN 解析**（[src/super_lp.rs](src/super_lp.rs)）：生成严格匹配原厂 `lpdump` 的 `liblp` v10.0 `super_empty.img`（保留 `qti_dynamic_partitions` 分组与 `readonly` 属性），并内置 Qualcomm MBN v6 `ARB` 解析器。
+- **双端 SHA256 只读基带备份**（[src/backup.rs](src/backup.rs)）：支持 `core`（21 项核心基带）与 `full`（75 项完整快照）只读备份，手机端与 Mac 端逐字节计算 SHA256 比对。
+- **官方固件目录与断点续传下载**（[src/catalog.rs](src/catalog.rs)、[assets/firmware_catalog.json](assets/firmware_catalog.json)）：内置 9 个魅族 17 Pro 官方验证固件（Flyme 8.2 ~ Flyme 10.5），支持断点续传与 MD5 校验。
+- **本机无损自动 Root 引擎**（[src/root.rs](src/root.rs)）：支持 **Magisk**、**Magisk 德尔塔 (Kitsune Mask)**、**Magisk 阿尔法**、**APatch** 下载与 macOS 本机 `boot.img` 修补（`magiskboot` / `kptools`），支持随线刷自动 Root 及独立「只 Root」模式；APatch SuperKey 仅存内存，绝不落盘或输出日志。
+- **外置存储与拔盘自动回退**（[src/storage.rs](src/storage.rs)）：支持将大体积 `cache/` 与 `downloads/` 指定至外置移动硬盘；卷未挂载或不可写时自动平滑回退到本机默认数据目录，并支持刷机后自动清理缓存。
+- **环境与设备全状态探测**（[src/device.rs](src/device.rs)、[src/tools.rs](src/tools.rs)）：支持 ADB / Fastboot / Fastbootd / Qualcomm 9008 (EDL) 探测；缺失 `platform-tools` 时可一键从官方源自动下载到应用数据目录 `bin/`。
+
+## 项目结构
+
+```text
+flyme-shift/
+├── assets/
+│   ├── firmware_catalog.json   # 内置官方验证固件目录（魅族 17 Pro）
+│   └── meizu_official.png      # 界面内置设备渲染图
+├── packaging/
+│   └── macos/
+│       ├── Info.plist          # macOS .app Bundle 配置
+│       └── AppIcon.icns        # 应用图标
+├── scripts/
+│   └── build-app.sh            # 一键构建 Flyme Shift.app 脚本
+├── src/
+│   ├── main.rs                 # CLI 入口与模式分发
+│   ├── desktop.rs              # 原生 macOS 窗口 (tao + wry + Cocoa)
+│   ├── server.rs               # 本地 Axum HTTP API + SSE 事件流
+│   ├── safety.rs               # 硬编码分区黑名单与刷机安全门禁
+│   ├── inspector.rs            # Flyme Block OTA (update.zip) 解析器
+│   ├── sdat2img.rs             # 纯 Rust sdat2img + brotli 解包与魔数校验
+│   ├── super_lp.rs             # liblp v10.0 super_empty.img 生成与 MBN v6 ARB 解析
+│   ├── flasher.rs              # 线刷计划构建与执行引擎
+│   ├── backup.rs               # 双端 SHA256 只读基带与关键分区备份
+│   ├── root.rs                 # Root 管理器下载与本机 boot.img 修补
+│   ├── catalog.rs              # 官方固件目录与断点续传下载器
+│   ├── device.rs               # ADB / Fastboot / Fastbootd / 9008 探测
+│   ├── storage.rs              # 存储目录管理与拔盘回退
+│   ├── tools.rs                # 依赖工具链检测与自动安装
+│   └── error.rs                # 统一错误类型
+└── ui/
+    └── index.html              # 内嵌桌面/Web 单页应用前端
+```
+
+## 环境要求
+
+- **操作系统**：macOS 13.0+（Apple Silicon / Intel）
+- **编译工具**：Rust 1.78+（推荐使用 [rustup](https://rustup.rs/) 安装 stable 工具链）
+- **运行时依赖**：`adb` / `fastboot`（未安装时应用内或 `env --auto-fix` 可自动从 Google 官方源下载）
+
+## 快速开始
+
+### 从源码运行
+
+```bash
+# 运行单元测试
+cargo test
+
+# 启动原生 macOS 桌面窗口（默认命令）
+cargo run --release
+
+# 启动本地 Web 服务并在浏览器打开
+cargo run --release -- serve --open
+```
+
+### 打包为 macOS `.app` 应用
+
+```bash
+chmod +x scripts/build-app.sh
+./scripts/build-app.sh
+```
+
+脚本会编译 release 二进制、组装 `Flyme Shift.app` 并执行本地 ad-hoc 签名，完成后可直接双击启动或拖入 `/Applications`。
+
+## CLI 常用命令
+
+```bash
+# 探测当前连接的 ADB / Fastboot / 9008 设备
+flyme-shift detect
+
+# 检测工具链环境并自动下载缺失工具
+flyme-shift env --auto-fix
+
+# 列出内置官方验证固件
+flyme-shift catalog
+
+# 下载指定版本官方固件并校验 MD5
+flyme-shift download "Flyme 10.5.0.0A"
+
+# 只读解析本地 update.zip
+flyme-shift inspect /path/to/update.zip
+
+# 生成安全线刷计划（只读，不修改设备）
+flyme-shift plan /path/to/update.zip
+
+# 本地解包并校验 ext4 / EROFS 魔数
+flyme-shift unpack /path/to/update.zip
+
+# 只读备份基带与关键分区（core: 21 项核心基带 / full: 75 项完整快照）
+flyme-shift backup --scope full
+
+# 线刷演练（默认 --dry-run，不写入设备）
+flyme-shift flash /path/to/update.zip
+
+# 真实执行线刷（需显式传入 --execute 及双确认标志）
+flyme-shift flash /path/to/update.zip --execute --confirm-wipe --confirm-find-my-off
+```
+
+> 可通过全局参数 `--data-dir <目录>` 自定义数据目录（默认位于 `~/Library/Application Support/Flyme Shift`）。
+
+## 开源协议与免责声明
+
+本项目基于 [GNU General Public License v3.0](LICENSE) 开源。
+
+刷机、解锁 Bootloader 与 Root 操作存在一定风险，操作前请务必做好个人数据及基带分区备份（建议使用本工具的只读 `backup` 功能）。使用本工具所产生的任何设备损坏或数据丢失风险由使用者自行承担。
