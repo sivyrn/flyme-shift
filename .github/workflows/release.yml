@@ -87,5 +87,6 @@ jobs:
           RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           gh release create "${RELEASE_TAG}" artifacts/* \
+            --repo "${{ github.repository }}" \
             --title "Flyme Shift ${RELEASE_TAG}" \
             --generate-notes
