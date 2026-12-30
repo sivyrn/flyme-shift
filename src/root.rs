@@ -1011,6 +1011,76 @@ fn validate_magisk_patch_result(trc: i32) -> AppResult<()> {
     Ok(())
 }
 
+/// 从 `magiskboot unpack` 输出中解析 `OS_VERSION [major.minor.patch]` 的 Android 主版本号。
+fn parse_boot_os_major(unpack_output: &str) -> Option<u32> {
+    for line in unpack_output.lines() {
+        let trimmed = line.trim();
+        if !trimmed.starts_with("OS_VERSION") {
+            continue;
+        }
+        let start = trimmed.find('[')?;
+        let end = trimmed[start + 1..].find(']')?;
+        let ver = trimmed[start + 1..start + 1 + end].trim();
+        let major_str = ver.split('.').next()?.trim();
+        let major: u32 = major_str.parse().ok()?;
+        return (major > 0).then_some(major);
+    }
+    None
+}
+
+fn kp_rc_slot(path: &str) -> [u8; 64] {
+    let mut slot = [0u8; 64];
+    let bytes = path.as_bytes();
+    debug_assert!(bytes.len() < 64);
+    slot[..bytes.len()].copy_from_slice(bytes);
+    slot
+}
+
+/// 修复 KernelPatch 0.13.x~0.14.0（APatch 11219~11307）在 Android 11+ 上的 init.rc hook 缺陷：
+///
+/// 上游 `kernel/patch/android/userd.c` 的 `ORIGIN_RC_FILES` 同时包含 `/system/etc/init/hw/init.rc`
+/// 与 `/init.rc`，且 `before_openat()` 在匹配到任意一项后立即置位 `replaced = 1` 并在随后
+/// `kernel_read_file()` 失败（`-ENOENT`）时直接卸载 `openat` hook。
+/// 在 Android 11（如 Flyme 9）上根目录已移除 `/init.rc`，但 `init` 启动时会先试探 `/init.rc`
+/// 再回退读取 `/system/etc/init/hw/init.rc`，导致 KP 被提前触发并卸载 hook，`/dev/user_init.rc`
+/// 永远不会生成，开机阶段的 `apd` 事件与全部模块（Zygisk/LSPosed/Hybrid Mount 等）均无法生效。
+///
+/// 仅在目标 `boot.img` 为 Android 11+ 且 `kpimg` 恰好唯一命中该 4×64 字节常量表时，
+/// 原地移除 `/init.rc` 项（将 `/vendor/etc/init/hw/init.target.rc` 前移并补零），不改变任何长度与偏移。
+fn sanitize_kpimg_for_android11_plus(kpimg_bytes: &mut [u8]) -> bool {
+    const TABLE_LEN: usize = 64 * 4;
+    if kpimg_bytes.len() < TABLE_LEN {
+        return false;
+    }
+
+    let mut old_table = [0u8; TABLE_LEN];
+    old_table[0..64].copy_from_slice(&kp_rc_slot("/system/etc/init/hw/init.rc"));
+    old_table[64..128].copy_from_slice(&kp_rc_slot("/init.rc"));
+    old_table[128..192].copy_from_slice(&kp_rc_slot("/vendor/etc/init/hw/init.target.rc"));
+
+    let mut matched_offset = None;
+    for (idx, win) in kpimg_bytes.windows(TABLE_LEN).enumerate() {
+        if win == old_table {
+            if matched_offset.is_some() {
+                // 出现多处匹配时拒绝盲改，保持原样
+                return false;
+            }
+            matched_offset = Some(idx);
+        }
+    }
+
+    let Some(offset) = matched_offset else {
+        return false;
+    };
+
+    let mut new_table = [0u8; TABLE_LEN];
+    new_table[0..64].copy_from_slice(&kp_rc_slot("/system/etc/init/hw/init.rc"));
+    new_table[64..128].copy_from_slice(&kp_rc_slot("/vendor/etc/init/hw/init.target.rc"));
+
+    kpimg_bytes[offset..offset + TABLE_LEN].copy_from_slice(&new_table);
+    true
+}
+
 /// 在本机隔离临时目录中无损修补 `stock_boot`，将产物原子写入 `output_boot`（永不改动原厂 `boot.img`）。
 pub async fn patch_boot_image<F>(
     stock_boot: &Path,
@@ -1072,6 +1142,22 @@ where
         let (rc, out) = run_in_dir(&magiskboot, &["unpack", "boot.img"], work, &[], 60).await?;
         if rc != 0 {
             return Err(AppError::Root(format!("magiskboot unpack 失败：{out}")));
+        }
+
+        // Android 11+ 无根目录 /init.rc，移除 kpimg 常量表中的 /init.rc 避免 KP 在 init 试探阶段提前卸载 openat hook
+        if let Some(os_major) = parse_boot_os_major(&out) {
+            if os_major >= 11 {
+                let mut kp_bytes = fs::read(&kpimg)?;
+                if sanitize_kpimg_for_android11_plus(&mut kp_bytes) {
+                    fs::write(&kpimg, &kp_bytes)?;
+                    on_step(
+                        format!(
+                            "已自动修正 APatch kpimg 在 Android {os_major} 的 /init.rc hook 兼容问题…"
+                        ),
+                        "sanitize kpimg ORIGIN_RC_FILES (remove /init.rc for Android 11+)".into(),
+                    );
+                }
+            }
         }
 
         // 防止在已包含 Magisk 或 APatch 补丁的脏 boot.img 上叠加修补（切换管理器时极易卡开机）
@@ -2704,5 +2790,62 @@ mod tests {
         assert!(validate_magisk_patch_result(0).is_err());
         assert!(validate_magisk_patch_result(2).is_err());
         assert!(validate_magisk_patch_result(-1).is_err());
+    }
+
+    #[test]
+    fn parse_boot_os_major_extracts_android_version() {
+        let f9 = "HEADER_VER      [2]\nOS_VERSION      [11.0.0]\nOS_PATCH_LEVEL  [2021-09]\n";
+        assert_eq!(parse_boot_os_major(f9), Some(11));
+
+        let f8 = "HEADER_VER      [2]\nOS_VERSION      [10.0.0]\n";
+        assert_eq!(parse_boot_os_major(f8), Some(10));
+
+        let f10 = "OS_VERSION      [13.0.0]\n";
+        assert_eq!(parse_boot_os_major(f10), Some(13));
+
+        let zero = "OS_VERSION      [0.0.0]\n";
+        assert_eq!(parse_boot_os_major(zero), None);
+
+        let missing = "HEADER_VER      [2]\nKERNEL_SZ       [39506432]\n";
+        assert_eq!(parse_boot_os_major(missing), None);
+    }
+
+    #[test]
+    fn sanitize_kpimg_removes_init_rc_only_when_exact_table_matches_once() {
+        let mut blob = vec![0x55u8; 32];
+        blob.extend_from_slice(&kp_rc_slot("/system/etc/init/hw/init.rc"));
+        blob.extend_from_slice(&kp_rc_slot("/init.rc"));
+        blob.extend_from_slice(&kp_rc_slot("/vendor/etc/init/hw/init.target.rc"));
+        blob.extend_from_slice(&[0u8; 64]);
+        blob.extend_from_slice(&[0xAAu8; 16]);
+        let orig_len = blob.len();
+
+        assert!(sanitize_kpimg_for_android11_plus(&mut blob));
+        assert_eq!(blob.len(), orig_len);
+        assert_eq!(&blob[32..96], &kp_rc_slot("/system/etc/init/hw/init.rc"));
+        assert_eq!(
+            &blob[96..160],
+            &kp_rc_slot("/vendor/etc/init/hw/init.target.rc")
+        );
+        assert_eq!(&blob[160..288], &[0u8; 128]);
+        assert_eq!(&blob[0..32], &[0x55u8; 32]);
+        assert_eq!(&blob[288..], &[0xAAu8; 16]);
+
+        // 幂等性：再次执行不会重复匹配或改动
+        let snapshot = blob.clone();
+        assert!(!sanitize_kpimg_for_android11_plus(&mut blob));
+        assert_eq!(blob, snapshot);
+
+        // 重复出现两次模板时拒绝盲改
+        let mut dup = Vec::new();
+        for _ in 0..2 {
+            dup.extend_from_slice(&kp_rc_slot("/system/etc/init/hw/init.rc"));
+            dup.extend_from_slice(&kp_rc_slot("/init.rc"));
+            dup.extend_from_slice(&kp_rc_slot("/vendor/etc/init/hw/init.target.rc"));
+            dup.extend_from_slice(&[0u8; 64]);
+        }
+        let dup_before = dup.clone();
+        assert!(!sanitize_kpimg_for_android11_plus(&mut dup));
+        assert_eq!(dup, dup_before);
     }
 }
