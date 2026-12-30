@@ -2559,7 +2559,7 @@
             <div class="row env-row-compact">
               <div class="row-col storage-col">
                 <span class="row-label">
-                  Flyme Shift <span class="mono" id="appUpdateCurVer">v0.1.0</span>
+                  Flyme Shift <span class="mono" id="appUpdateCurVer">v0.1.1</span>
                   <span class="storage-tag" id="appUpdateTag">未检查</span>
                 </span>
                 <span class="row-sub mono" id="appUpdateMsg">启动后将自动查询 GitHub 最新正式发行版</span>
@@ -4979,7 +4979,7 @@
     const notesEl = document.getElementById('appUpdateNotes');
     const tbPill = document.getElementById('tbUpdatePill');
 
-    if (curVer) curVer.textContent = `v${upd.current_version || '0.1.0'}`;
+    if (curVer) curVer.textContent = `v${upd.current_version || '0.1.1'}`;
     if (msg) msg.textContent = upd.message || '尚未检查更新';
 
     if (tag) {
