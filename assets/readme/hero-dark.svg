@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 240" width="860" height="240" role="img" aria-label="Flyme Shift by Sivyrn">
+  <defs>
+    <style>
+      @font-face {
+        font-family: 'Allura';
+        src: url('data:font/woff2;base64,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') format('woff2');
+      }
+      .text-shift {
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Helvetica, Arial, sans-serif;
+        font-size: 29px;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+      }
+      .text-by {
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Helvetica, Arial, sans-serif;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+      }
+      .text-sig {
+        font-family: "Allura", cursive;
+        font-size: 27px;
+        font-weight: 400;
+      }
+      .text-tagline {
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Segoe UI", sans-serif;
+        font-size: 12.5px;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+      }
+
+      /* Cycle: 6.4s seamless loop matching ui/index.html intro rhythm */
+      @keyframes segFlymeIn {
+        0%      { opacity: 0; transform: translateY(16px); filter: blur(9px); }
+        13%     { opacity: 1; transform: translateY(0px);  filter: blur(0px); }
+        86%     { opacity: 1; transform: translateY(0px);  filter: blur(0px); }
+        95%,100%{ opacity: 0; transform: translateY(-4px); filter: blur(4px); }
+      }
+      @keyframes segShiftIn {
+        0%, 3%  { opacity: 0; transform: translateY(16px); filter: blur(9px); }
+        16%     { opacity: 1; transform: translateY(0px);  filter: blur(0px); }
+        86%     { opacity: 1; transform: translateY(0px);  filter: blur(0px); }
+        95%,100%{ opacity: 0; transform: translateY(-4px); filter: blur(4px); }
+      }
+      @keyframes segByIn {
+        0%, 7%  { opacity: 0; transform: translateY(12px); filter: blur(7px); }
+        20%     { opacity: 1; transform: translateY(0px);  filter: blur(0px); }
+        86%     { opacity: 1; transform: translateY(0px);  filter: blur(0px); }
+        95%,100%{ opacity: 0; transform: translateY(-4px); filter: blur(4px); }
+      }
+      @keyframes sigFade {
+        0%, 14% { opacity: 0; }
+        16%     { opacity: 1; }
+        86%     { opacity: 1; }
+        95%,100%{ opacity: 0; }
+      }
+      @keyframes sigStrokeMain {
+        0%, 15% { stroke-dashoffset: 100; }
+        30.5%   { stroke-dashoffset: 0; }
+        100%    { stroke-dashoffset: 0; }
+      }
+      @keyframes sigStrokeDot {
+        0%, 30.5% { stroke-dashoffset: 100; }
+        33.5%     { stroke-dashoffset: 0; }
+        100%      { stroke-dashoffset: 0; }
+      }
+      @keyframes nibVis {
+        0%, 14.5% { opacity: 0; }
+        16.5%     { opacity: 0.95; }
+        30%       { opacity: 0.95; }
+        33.5%     { opacity: 0; }
+        100%      { opacity: 0; }
+      }
+      @keyframes tagIn {
+        0%, 26% { opacity: 0; transform: translateY(6px); }
+        38%     { opacity: 1; transform: translateY(0px); }
+        86%     { opacity: 1; transform: translateY(0px); }
+        95%,100%{ opacity: 0; transform: translateY(0px); }
+      }
+      @keyframes orbDriftA {
+        0%, 100% { transform: translate(0px, 0px) scale(1); }
+        50%      { transform: translate(26px, -10px) scale(1.07); }
+      }
+      @keyframes orbDriftB {
+        0%, 100% { transform: translate(0px, 0px) scale(1); }
+        50%      { transform: translate(-24px, 12px) scale(1.08); }
+      }
+
+      .anim-flyme { animation: segFlymeIn 6.4s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+      .anim-shift { animation: segShiftIn 6.4s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+      .anim-by    { animation: segByIn    6.4s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+      .anim-sig   { animation: sigFade    6.4s ease infinite; }
+      .anim-tag   { animation: tagIn      6.4s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+      .pen-main   {
+        stroke-dasharray: 100;
+        stroke-dashoffset: 100;
+        animation: sigStrokeMain 6.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+      }
+      .pen-dot    {
+        stroke-dasharray: 100;
+        stroke-dashoffset: 100;
+        animation: sigStrokeDot 6.4s ease-out infinite;
+      }
+      .pen-nib    { animation: nibVis 6.4s linear infinite; }
+      .orb-a      { animation: orbDriftA 9s ease-in-out infinite; }
+      .orb-b      { animation: orbDriftB 11s ease-in-out infinite; }
+    </style>
+
+    <linearGradient id="cardBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#141822"/>
+      <stop offset="100%" stop-color="#10131b"/>
+    </linearGradient>
+
+    <radialGradient id="auroraBlue" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#008CFF" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#008CFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="auroraIndigo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="auroraCyan" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+    </radialGradient>
+
+    <clipPath id="cardClip">
+      <rect x="1" y="1" width="858" height="238" rx="18"/>
+    </clipPath>
+
+    <mask id="sigWriteMask" maskUnits="userSpaceOnUse" x="-12" y="-24" width="92" height="44">
+      <rect x="-12" y="-24" width="92" height="44" fill="#000"/>
+      <path class="pen-main" pathLength="100"
+        d="M 16.5 -13.2 C 15.0 -16.2, 8.2 -16.4, 6.2 -12.4 C 4.6 -9.4, 13.8 -8.0, 14.2 -3.4 C 14.4 0.4, 5.2 1.2, 1.4 -1.6 C -0.2 -2.8, 1.8 -5.4, 5.2 -4.6 C 10.0 -3.4, 16.2 -3.8, 19.8 -7.2 L 17.8 -0.4 C 19.8 0.2, 22.8 -3.6, 25.0 -7.2 C 26.2 -4.6, 26.4 -0.4, 27.6 0.2 C 30.2 -1.2, 32.8 -5.8, 33.4 -8.4 C 32.2 -5.8, 33.4 -1.0, 35.0 -0.4 C 37.2 -1.6, 39.2 -5.2, 40.4 -7.4 C 38.4 -1.8, 36.2 6.8, 33.6 9.4 C 30.6 10.4, 29.2 7.2, 31.6 3.8 C 35.0 0.2, 42.4 -4.0, 46.2 -9.6 C 47.4 -7.8, 49.4 -7.4, 49.6 -6.2 L 46.8 -0.4 C 49.2 0.2, 51.6 -4.6, 53.2 -7.4 L 51.4 -0.4 C 53.4 -4.2, 56.2 -7.4, 58.2 -7.2 C 59.0 -6.4, 57.6 -1.6, 58.6 -0.2 C 60.2 0.4, 62.2 -1.8, 63.4 -3.6"
+        fill="none" stroke="#fff" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path class="pen-dot" pathLength="100"
+        d="M 21.3 -11.4 L 21.3 -9.8"
+        fill="none" stroke="#fff" stroke-width="5.2" stroke-linecap="round"/>
+    </mask>
+  </defs>
+
+  <!-- Card Background + Subtle Aurora -->
+  <g clip-path="url(#cardClip)">
+    <rect x="1" y="1" width="858" height="238" rx="18" fill="url(#cardBg)"/>
+    <ellipse class="orb-a" cx="270" cy="108" rx="230" ry="120" fill="url(#auroraBlue)"/>
+    <ellipse class="orb-b" cx="590" cy="126" rx="230" ry="118" fill="url(#auroraIndigo)"/>
+    <ellipse class="orb-a" cx="435" cy="155" rx="200" ry="96" fill="url(#auroraCyan)"/>
+  </g>
+  <rect x="1" y="1" width="858" height="238" rx="18" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="1"/>
+
+  <!-- Centered Brand Hero (exact 1.92x scale of ui/index.html 420x76 stage) -->
+  <g transform="translate(27, 26) scale(1.92)">
+    <!-- Official Flyme SVG Wordmark -->
+    <g class="anim-flyme">
+      <g transform="translate(120, 12) scale(0.205)" fill="#008CFF">
+        <polygon points="149.77,117.36 132.4,157.99 151.61,157.99 202.14,35.99 182.93,35.99 159.1,95.05 135.28,35.99 116.06,35.99"/>
+        <path d="m 415.69,95.69 c -4.95,6.27 -12.61,10.31 -21.2,10.31 -12.58,0 -23.18,-8.65 -26.16,-20.31 h 70.66 c 0.33,-2.18 0.5,-4.42 0.5,-6.69 0,-24.81 -20.19,-45 -45,-45 -24.81,0 -45,20.19 -45,45 0,24.81 20.19,45 45,45 18.92,0 35.13,-11.74 41.78,-28.31 z M 394.49,52 c 11.24,0 20.89,6.9 24.95,16.69 h -49.9 C 373.6,58.9 383.25,52 394.49,52 Z"/>
+        <path d="m 0,27 v 95 H 18 V 72 H 68 V 54 H 18 V 27 c 0,-4.97 4.03,-9 9,-9 H 74 V 0 H 27 C 12.09,0 0,12.09 0,27 Z"/>
+        <rect x="88" y="0" width="18" height="122"/>
+        <path d="m 302.49,34.08 c -10.75,0 -20.41,4.74 -27.01,12.24 -5.61,-7.43 -14.51,-12.24 -24.53,-12.24 -7.86,0 -15.02,2.95 -20.45,7.81 V 36 h -18 v 86.08 h 18 v -52 c 0,-9.92 8.07,-18 18,-18 9.93,0 18,8.08 18,18 v 52 h 18 v -52 c 0,-9.92 8.07,-18 18,-18 9.93,0 18,8.08 18,18 v 52 h 18 v -52 c 0,-19.85 -16.15,-36 -36,-36 z"/>
+      </g>
+    </g>
+
+    <!-- Shift -->
+    <g class="anim-shift">
+      <text x="220" y="36" fill="#f3f6fb" class="text-shift">Shift</text>
+    </g>
+
+    <!-- by -->
+    <g class="anim-by">
+      <text x="169" y="62" fill="#9aa4b8" class="text-by">by</text>
+    </g>
+
+    <!-- Handwritten Allura "Sivyrn" + glowing pen nib -->
+    <g class="anim-sig" transform="translate(188, 63)">
+      <text x="0" y="0" fill="#f3f6fb" fill-opacity="0.92" class="text-sig" mask="url(#sigWriteMask)">Sivyrn</text>
+      <g class="pen-nib">
+        <circle cx="0" cy="0" r="4.6" fill="rgba(0, 140, 255, 0.28)"/>
+        <circle cx="0" cy="0" r="1.7" fill="#008CFF"/>
+        <animateMotion dur="6.4s" repeatCount="indefinite"
+          keyPoints="0;0;1;1" keyTimes="0;0.15;0.305;1" calcMode="spline"
+          keySplines="0 0 1 1; 0.45 0 0.55 1; 0 0 1 1"
+          path="M 16.5 -13.2 C 15.0 -16.2, 8.2 -16.4, 6.2 -12.4 C 4.6 -9.4, 13.8 -8.0, 14.2 -3.4 C 14.4 0.4, 5.2 1.2, 1.4 -1.6 C -0.2 -2.8, 1.8 -5.4, 5.2 -4.6 C 10.0 -3.4, 16.2 -3.8, 19.8 -7.2 L 17.8 -0.4 C 19.8 0.2, 22.8 -3.6, 25.0 -7.2 C 26.2 -4.6, 26.4 -0.4, 27.6 0.2 C 30.2 -1.2, 32.8 -5.8, 33.4 -8.4 C 32.2 -5.8, 33.4 -1.0, 35.0 -0.4 C 37.2 -1.6, 39.2 -5.2, 40.4 -7.4 C 38.4 -1.8, 36.2 6.8, 33.6 9.4 C 30.6 10.4, 29.2 7.2, 31.6 3.8 C 35.0 0.2, 42.4 -4.0, 46.2 -9.6 C 47.4 -7.8, 49.4 -7.4, 49.6 -6.2 L 46.8 -0.4 C 49.2 0.2, 51.6 -4.6, 53.2 -7.4 L 51.4 -0.4 C 53.4 -4.2, 56.2 -7.4, 58.2 -7.2 C 59.0 -6.4, 57.6 -1.6, 58.6 -0.2 C 60.2 0.4, 62.2 -1.8, 63.4 -3.6"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- Subtle Subtitle Pill -->
+  <g class="anim-tag">
+    <rect x="215" y="186" width="430" height="28" rx="14" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.10)" stroke-width="1"/>
+    <text x="430" y="204.5" text-anchor="middle" fill="#9aa4b8" class="text-tagline">macOS 原生 Flyme 安全升降级 · 双端基带备份 · 无损自动 Root</text>
+  </g>
+</svg>
