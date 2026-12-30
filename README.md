@@ -25,6 +25,8 @@ flyme-shift/
 ├── assets/
 │   ├── firmware_catalog.json   # 内置官方验证固件目录（魅族 17 Pro）
 │   └── meizu_official.png      # 界面内置设备渲染图
+├── docs/
+│   └── DEVICE_ADAPTATION.md    # 多机型适配规范与贡献指南
 ├── packaging/
 │   └── macos/
 │       ├── Info.plist          # macOS .app Bundle 配置
@@ -130,6 +132,15 @@ git push origin v0.2.0
 ```
 
 > 可通过全局参数 `--data-dir <目录>` 自定义数据目录（默认位于 `~/Library/Application Support/Flyme Shift`）。
+
+## 机型适配与贡献指南
+
+当前内置固件目录与实机校验默认面向 **魅族 17 Pro（`meizu17Pro` / SM8250）**。欢迎社区开发者按规范贡献更多魅族 / Flyme 机型支持！
+
+在开始适配前，请务必完整阅读 **[机型适配规范指南](docs/DEVICE_ADAPTATION.md)**，了解：
+- 真机必采信息（`getprop`、`/dev/block/by-name`、`lpdump`、`fastboot getvar all`、MBN v6 ARB 检查）；
+- 不可违背的硬编码安全红线（永久禁写黑名单只增不减、同系防串刷、底层引导原子刷写与 ARB 门禁）；
+- 各 Rust 模块与官方固件目录的适配规范及 PR 真机验证清单。
 
 ## 开源协议与免责声明
 
