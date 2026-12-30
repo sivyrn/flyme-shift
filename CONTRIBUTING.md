@@ -1,4 +1,4 @@
-# Flyme Shift 机型适配规范指南
+# Flyme Shift 机型适配与贡献指南
 
 本文档定义了向 **Flyme Shift** 贡献新机型适配时的架构约定、硬性安全红线、数据采集标准与 PR 验收清单。
 
@@ -45,7 +45,7 @@
 
 ## 二、不可违背的安全红线
 
-以下规则由编译期硬编码强制执行（[src/safety.rs](../src/safety.rs)），任何适配 PR 不得放宽：
+以下规则由编译期硬编码强制执行（[src/safety.rs](src/safety.rs)），任何适配 PR 不得放宽：
 
 1. **永久禁写黑名单只增不减**
    - `FORBIDDEN_PARTITIONS` 中的 21 项基带、IMEI、指纹校准与持久化分区（`modemst1/2`、`fsg`、`fsc`、`persist`、`proinfo`、`devinfo`、`param`、`private`、`secdata`、`frp`、`keystore`、`ddr`、`cdt` 等）**严禁删除或绕过**。
@@ -148,7 +148,7 @@
 - 严禁在代码中硬编码本机路径（如 `/Users/...`、`/Volumes/...`）、设备序列号、IMEI 或任何 Token / 密钥。
 
 ### 3. PR 必须附带的实机验证证据
-发起 PR 时请使用内置的 [机型适配 PR 模板](../.github/PULL_REQUEST_TEMPLATE/device_adaptation.md)，并附上：
+发起 PR 时请使用内置的 [机型适配 PR 模板](.github/PULL_REQUEST_TEMPLATE/device_adaptation.md)，并附上：
 1. 脱敏后的真机 `getprop`、`ls -la /dev/block/by-name`、`lpdump`、`fastboot getvar all` 关键输出；
 2. `flyme-shift inspect <update.zip>` 与 `flyme-shift plan <update.zip>` 的 JSON 输出；
 3. `flyme-shift backup --scope full` 双端 SHA256 全绿结果；
