@@ -33,29 +33,25 @@
 
 ## 界面预览
 
-<div align="center">
-  <img src="assets/readme/preview-overview.png" alt="Flyme Shift 概览与线刷主界面" width="90%" />
-  <br />
-  <sub><strong>概览与线刷</strong> — 原生 macOS 窗口体验、极光动效舞台、安全分区摘要与双确认门禁</sub>
-</div>
-
-<br />
-
 <table>
   <tr>
+    <td width="50%" align="center">
+      <img src="assets/readme/preview-overview.png" alt="Flyme Shift 概览与线刷主界面" width="100%" /><br />
+      <sub><strong>概览与线刷</strong> · 极光动效舞台、安全分区摘要与双确认门禁</sub>
+    </td>
     <td width="50%" align="center">
       <img src="assets/readme/preview-downloads.png" alt="官方固件下载库" width="100%" /><br />
       <sub><strong>官方固件下载库</strong> · 内置官方直链、断点续传与 MD5 校验</sub>
     </td>
+  </tr>
+  <tr>
     <td width="50%" align="center">
       <img src="assets/readme/preview-root.png" alt="自动 Root 管理" width="100%" /><br />
       <sub><strong>自动 Root 管理</strong> · 支持 Magisk / 德尔塔 / 阿尔法 / APatch 与独立只 Root</sub>
     </td>
-  </tr>
-  <tr>
-    <td colspan="2" align="center">
-      <img src="assets/readme/preview-env.png" alt="环境、存储与在线更新" width="76%" /><br />
-      <sub><strong>环境、存储与在线更新</strong> · GitHub Releases 自动更新、外置移动硬盘缓存回退与工具链一键补齐</sub>
+    <td width="50%" align="center">
+      <img src="assets/readme/preview-env.png" alt="环境、存储与在线更新" width="100%" /><br />
+      <sub><strong>环境、存储与在线更新</strong> · GitHub Releases 自动更新与外置存储回退</sub>
     </td>
   </tr>
 </table>
