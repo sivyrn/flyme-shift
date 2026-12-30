@@ -121,6 +121,7 @@ pub fn launch_native_window(data_dir: PathBuf, package: Option<PathBuf>) -> Resu
         };
         rt.block_on(async move {
             let state = AppState::new(data_dir, package);
+            state.spawn_startup_update_check();
             let app = build_router(state);
             let addr: SocketAddr = "127.0.0.1:0".parse().unwrap();
             match tokio::net::TcpListener::bind(addr).await {

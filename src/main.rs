@@ -12,6 +12,7 @@ mod server;
 mod storage;
 mod super_lp;
 mod tools;
+mod updater;
 
 use clap::{Parser, Subcommand};
 use std::io::{self, Read, Write};
@@ -110,6 +111,12 @@ enum Commands {
         #[arg(long)]
         no_wipe: bool,
     },
+    /// 检查或自动安装 GitHub 最新正式发行版
+    Update {
+        /// 检测到新版本后自动下载、校验并安装更新
+        #[arg(long)]
+        apply: bool,
+    },
     /// 内置纯 Rust brotli 命令行兼容入口（供 ./bin/brotli 兜底调用）
     #[command(hide = true)]
     BrotliCli {
@@ -175,6 +182,7 @@ async fn run(
             package,
         } => {
             let state = server::AppState::new(data_dir, package);
+            state.spawn_startup_update_check();
             let app = server::build_router(state);
             let addr: SocketAddr = format!("{host}:{port}").parse()?;
             let listener = tokio::net::TcpListener::bind(addr).await?;
@@ -296,6 +304,21 @@ async fn run(
                 },
             )
             .await?;
+        }
+        Commands::Update { apply } => {
+            let status = updater::check_latest_release().await;
+            println!("{}", serde_json::to_string_pretty(&status)?);
+            if apply {
+                if !status.has_update {
+                    println!("无需更新：{}", status.message);
+                    return Ok(());
+                }
+                let res = updater::download_and_apply_update(&status, &data_dir, |p| {
+                    println!("[{:>3}%] {} | {} ({})", p.pct, p.state, p.step, p.speed_text);
+                })
+                .await?;
+                println!("{}", serde_json::to_string_pretty(&res)?);
+            }
         }
         Commands::BrotliCli { args } => {
             if args.iter().any(|a| a == "--version" || a == "-V") {

@@ -16,6 +16,7 @@
 - **本机无损自动 Root 引擎**（[src/root.rs](src/root.rs)）：支持 **Magisk**、**Magisk 德尔塔 (Kitsune Mask)**、**Magisk 阿尔法**、**APatch** 下载与 macOS 本机 `boot.img` 修补（`magiskboot` / `kptools`），支持随线刷自动 Root 及独立「只 Root」模式；APatch SuperKey 仅存内存，绝不落盘或输出日志。
 - **外置存储与拔盘自动回退**（[src/storage.rs](src/storage.rs)）：支持将大体积 `cache/` 与 `downloads/` 指定至外置移动硬盘；卷未挂载或不可写时自动平滑回退到本机默认数据目录，并支持刷机后自动清理缓存。
 - **环境与设备全状态探测**（[src/device.rs](src/device.rs)、[src/tools.rs](src/tools.rs)）：支持 ADB / Fastboot / Fastbootd / Qualcomm 9008 (EDL) 探测；缺失 `platform-tools` 时可一键从官方源自动下载到应用数据目录 `bin/`。
+- **GitHub Releases 自动更新**（[src/updater.rs](src/updater.rs)）：启动时后台静默检查最新正式发行版，支持按芯片架构（Apple Silicon / Intel）自动匹配 `.zip` 与 `SHA256SUMS.txt` 校验；`.app` 形态下支持一键下载、原子替换并自动重启（私有仓库自动复用本机 `gh auth` 或 `GITHUB_TOKEN` 环境变量，不落盘不入日志）。
 
 ## 项目结构
 
@@ -45,6 +46,7 @@ flyme-shift/
 │   ├── device.rs               # ADB / Fastboot / Fastbootd / 9008 探测
 │   ├── storage.rs              # 存储目录管理与拔盘回退
 │   ├── tools.rs                # 依赖工具链检测与自动安装
+│   ├── updater.rs              # GitHub Releases 自动检查、SHA256 校验与在线更新
 │   └── error.rs                # 统一错误类型
 └── ui/
     └── index.html              # 内嵌桌面/Web 单页应用前端
@@ -112,6 +114,19 @@ flyme-shift flash /path/to/update.zip
 
 # 真实执行线刷（需显式传入 --execute 及双确认标志）
 flyme-shift flash /path/to/update.zip --execute --confirm-wipe --confirm-find-my-off
+
+# 检查 GitHub 最新正式发行版（加 --apply 自动下载、校验并更新）
+flyme-shift update
+flyme-shift update --apply
+```
+
+## 发布新版本（GitHub Releases）
+
+仓库内置 [release.yml](.github/workflows/release.yml) 工作流：更新 `Cargo.toml` 版本号并推送 `v*` 标签后，GitHub Actions 会自动编译 `arm64` 与 `x86_64` 双架构的 `Flyme Shift.app` 压缩包并生成 `SHA256SUMS.txt` 发布为 GitHub Release，客户端即可自动检测并更新：
+
+```bash
+git tag v0.2.0
+git push origin v0.2.0
 ```
 
 > 可通过全局参数 `--data-dir <目录>` 自定义数据目录（默认位于 `~/Library/Application Support/Flyme Shift`）。

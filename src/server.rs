@@ -17,6 +17,9 @@ use crate::root::{
 use crate::safety::{FORBIDDEN_PARTITIONS, PROTECTED_BOOTLOADER_PARTITIONS};
 use crate::storage::{directory_usage, StorageManager, StorageStatus};
 use crate::tools::{download_tool, inspect_environment, EnvReport};
+use crate::updater::{
+    check_latest_release, download_and_apply_update, AppUpdateProgress, UpdateStatus,
+};
 use axum::extract::State;
 use axum::http::{header, StatusCode};
 use axum::response::sse::{Event, KeepAlive, Sse};
@@ -77,6 +80,10 @@ pub enum ServerEvent {
     Backup(BackupProgress),
     #[serde(rename = "flash")]
     Flash(FlashProgress),
+    #[serde(rename = "app_update_status")]
+    AppUpdateStatus(UpdateStatus),
+    #[serde(rename = "app_update_progress")]
+    AppUpdateProgress(AppUpdateProgress),
     /// 事件流断连/滞后后要求前端重新拉取 `/api/state` 做全量状态重同步
     #[serde(rename = "resync")]
     Resync,
@@ -113,6 +120,8 @@ pub struct AppState {
     pub env_busy: Mutex<bool>,
     pub active_downloads: Mutex<HashMap<String, Arc<AtomicBool>>>,
     pub active_root_downloads: Mutex<HashMap<String, Arc<AtomicBool>>>,
+    pub update_status: RwLock<UpdateStatus>,
+    pub update_busy: Arc<AtomicBool>,
     pub tx: broadcast::Sender<ServerEvent>,
 }
 
@@ -184,8 +193,30 @@ impl AppState {
             env_busy: Mutex::new(false),
             active_downloads: Mutex::new(HashMap::new()),
             active_root_downloads: Mutex::new(HashMap::new()),
+            update_status: RwLock::new(UpdateStatus::initial()),
+            update_busy: Arc::new(AtomicBool::new(false)),
             tx,
         })
+    }
+
+    /// 应用启动后静默检查一次 GitHub 最新 Release（不阻塞界面渲染）。
+    pub fn spawn_startup_update_check(self: &Arc<Self>) {
+        let st = self.clone();
+        tokio::spawn(async move {
+            tokio::time::sleep(std::time::Duration::from_millis(1200)).await;
+            let status = check_latest_release().await;
+            *st.update_status.write().await = status.clone();
+            let _ = st.tx.send(ServerEvent::AppUpdateStatus(status.clone()));
+            if status.has_update {
+                if let Some(ver) = status.latest_version.as_deref() {
+                    st.push_log(
+                        "ok",
+                        format!("[UPDATE] 发现新版本 v{ver}（当前 v{}），可在「环境与权限」一键更新", status.current_version),
+                    )
+                    .await;
+                }
+            }
+        });
     }
 
     /// 解析当前生效的「只 Root」底包来源：优先用户显式选择 -> 其次跟随主已选固件包 -> 其次自动匹配已下载同版本固件。
@@ -321,6 +352,9 @@ pub fn build_router(state: Arc<AppState>) -> Router {
             post(api_choose_downloads_folder),
         )
         .route("/api/open-finder", post(api_open_finder))
+        .route("/api/open-url", post(api_open_url))
+        .route("/api/update/check", post(api_update_check))
+        .route("/api/update/apply", post(api_update_apply))
         .layer(CorsLayer::permissive())
         .with_state(state)
 }
@@ -351,6 +385,8 @@ struct FullStateResponse {
     root_flash_busy: bool,
     backup_busy: bool,
     storage: StorageStatus,
+    update: UpdateStatus,
+    update_busy: bool,
 }
 
 async fn api_state(State(st): State<Arc<AppState>>) -> Json<FullStateResponse> {
@@ -378,6 +414,8 @@ async fn api_state(State(st): State<Arc<AppState>>) -> Json<FullStateResponse> {
     let flash_busy = *st.flash_busy.lock().await;
     let root_flash_busy = st.root_flash_busy.load(Ordering::SeqCst);
     let backup_busy = *st.backup_busy.lock().await;
+    let update = st.update_status.read().await.clone();
+    let update_busy = st.update_busy.load(Ordering::SeqCst);
 
     Json(FullStateResponse {
         device,
@@ -396,6 +434,8 @@ async fn api_state(State(st): State<Arc<AppState>>) -> Json<FullStateResponse> {
         root_flash_busy,
         backup_busy,
         storage,
+        update,
+        update_busy,
     })
 }
 
@@ -1770,6 +1810,113 @@ async fn api_open_finder(Json(req): Json<OpenFinderReq>) -> Json<serde_json::Val
     }
     let out = run_cmd("open", &[req.path.trim()], 10).await;
     Json(json!({ "ok": out.exit_code == 0 }))
+}
+
+#[derive(Deserialize)]
+struct OpenUrlReq {
+    url: String,
+}
+
+async fn api_open_url(Json(req): Json<OpenUrlReq>) -> Json<serde_json::Value> {
+    let url = req.url.trim();
+    if !url.starts_with("https://") && !url.starts_with("http://") {
+        return Json(json!({ "ok": false, "error": "仅允许打开 HTTP(S) 链接" }));
+    }
+    let out = run_cmd("open", &[url], 10).await;
+    Json(json!({ "ok": out.exit_code == 0 }))
+}
+
+async fn api_update_check(State(st): State<Arc<AppState>>) -> Json<serde_json::Value> {
+    st.push_log("dim", "[UPDATE] 正在检查 GitHub 最新正式发行版…").await;
+    let status = check_latest_release().await;
+    *st.update_status.write().await = status.clone();
+    let _ = st.tx.send(ServerEvent::AppUpdateStatus(status.clone()));
+    let level = if status.has_update {
+        "ok"
+    } else if status.state == "error" {
+        "warn"
+    } else {
+        "dim"
+    };
+    st.push_log(level, format!("[UPDATE] {}", status.message)).await;
+    Json(json!({ "ok": status.state != "error", "update": status }))
+}
+
+async fn api_update_apply(State(st): State<Arc<AppState>>) -> Json<serde_json::Value> {
+    if *st.flash_busy.lock().await
+        || st.root_flash_busy.load(Ordering::SeqCst)
+        || *st.backup_busy.lock().await
+    {
+        return Json(json!({
+            "ok": false,
+            "error": "当前正在执行刷机或备份任务，请等待完成后再更新应用"
+        }));
+    }
+    if st
+        .update_busy
+        .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
+        .is_err()
+    {
+        return Json(json!({ "ok": false, "error": "已有更新任务正在进行中" }));
+    }
+
+    let mut cur = st.update_status.read().await.clone();
+    if cur.latest_version.is_none() || cur.asset_download_url.is_none() {
+        cur = check_latest_release().await;
+        *st.update_status.write().await = cur.clone();
+        let _ = st.tx.send(ServerEvent::AppUpdateStatus(cur.clone()));
+    }
+    if !cur.has_update || cur.asset_download_url.is_none() {
+        st.update_busy.store(false, Ordering::SeqCst);
+        return Json(json!({
+            "ok": false,
+            "error": if cur.has_update {
+                "最新发行版缺少当前架构可用的 macOS .zip 安装包"
+            } else {
+                cur.message.as_str()
+            }
+        }));
+    }
+
+    let st_bg = st.clone();
+    tokio::spawn(async move {
+        let tx = st_bg.tx.clone();
+        let res = download_and_apply_update(&cur, &st_bg.base_dir, |p| {
+            let _ = tx.send(ServerEvent::AppUpdateProgress(p));
+        })
+        .await;
+        match res {
+            Ok(done) => {
+                st_bg
+                    .push_log("ok", format!("[UPDATE] {}", done.message))
+                    .await;
+                if done.relaunching {
+                    tokio::time::sleep(std::time::Duration::from_millis(600)).await;
+                    std::process::exit(0);
+                }
+            }
+            Err(e) => {
+                let err_msg = e.to_string();
+                st_bg
+                    .push_log("err", format!("[UPDATE] 更新失败：{err_msg}"))
+                    .await;
+                let _ = st_bg.tx.send(ServerEvent::AppUpdateProgress(AppUpdateProgress {
+                    state: "error".into(),
+                    pct: 0,
+                    downloaded_bytes: 0,
+                    total_bytes: 0,
+                    speed_text: "失败".into(),
+                    step: format!("更新失败：{err_msg}"),
+                    installed_path: None,
+                    relaunching: false,
+                    error: Some(err_msg),
+                }));
+            }
+        }
+        st_bg.update_busy.store(false, Ordering::SeqCst);
+    });
+
+    Json(json!({ "ok": true }))
 }
 
 #[cfg(test)]

@@ -503,6 +503,46 @@
   }
   .tb-pill.is-ok { color: var(--foreground); }
   .tb-pill.is-warn { color: var(--warning); }
+  .tb-update-pill {
+    cursor: pointer;
+    color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 12%, var(--secondary));
+    border-color: color-mix(in srgb, var(--primary) 34%, var(--border));
+    font-weight: 600;
+    transition: background .15s ease, transform .12s ease;
+  }
+  .tb-update-pill:hover {
+    background: color-mix(in srgb, var(--primary) 18%, var(--secondary));
+  }
+  .update-notes-box {
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: 7px;
+    background: color-mix(in srgb, var(--foreground) 4%, transparent);
+    border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--muted-foreground);
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 112px;
+    overflow-y: auto;
+  }
+  .update-prog-wrap {
+    padding: 10px 14px 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .update-prog-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+  }
   .tb-icon-btn {
     width: 28px;
     height: 26px;
@@ -2215,6 +2255,7 @@
     <header class="toolbar">
       <span class="toolbar-title" id="tbTitle">Flyme Shift</span>
       <div class="toolbar-right">
+        <button class="tb-pill tb-update-pill mono" id="tbUpdatePill" type="button" style="display:none;" title="点击查看 GitHub 最新发行版更新">发现新版</button>
         <span class="tb-pill mono" id="tbDevicePill">正在探测设备…</span>
         <button class="tb-icon-btn" id="refreshDeviceBtn" type="button" aria-label="刷新设备" title="刷新设备状态">
           <svg class="ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
@@ -2512,6 +2553,44 @@
 
       <!-- VIEW 4: Environment & Permission Check + Auto-Download -->
       <div class="view" id="view-env">
+        <div>
+          <div class="group-title">应用版本与在线更新（GitHub Releases）</div>
+          <div class="inset-group" id="appUpdateCard">
+            <div class="row env-row-compact">
+              <div class="row-col storage-col">
+                <span class="row-label">
+                  Flyme Shift <span class="mono" id="appUpdateCurVer">v0.1.0</span>
+                  <span class="storage-tag" id="appUpdateTag">未检查</span>
+                </span>
+                <span class="row-sub mono" id="appUpdateMsg">启动后将自动查询 GitHub 最新正式发行版</span>
+                <span class="row-sub mono" id="appUpdateMeta" style="display:none;"></span>
+              </div>
+              <div class="row-actions">
+                <button class="mac-btn mac-btn-sm" id="appUpdateReleaseBtn" type="button">发行说明</button>
+                <button class="mac-btn mac-btn-sm" id="appUpdateCheckBtn" type="button">检查更新</button>
+                <button class="mac-btn mac-btn-sm mac-btn-primary" id="appUpdateApplyBtn" type="button" style="display:none;">立即更新</button>
+              </div>
+            </div>
+            <div class="row env-row-compact" id="appUpdateNotesRow" style="display:none;align-items:stretch;">
+              <div class="row-col" style="width:100%;">
+                <pre class="update-notes-box" id="appUpdateNotes"></pre>
+              </div>
+            </div>
+            <div class="update-prog-wrap" id="appUpdateProgWrap" style="display:none;">
+              <div class="update-prog-top">
+                <span id="appUpdateProgStep">准备下载更新…</span>
+                <span class="mono" id="appUpdateProgMeta">0%</span>
+              </div>
+              <div class="prog-track">
+                <div class="prog-fill" id="appUpdateProgBar" style="width:0%;"></div>
+              </div>
+              <div class="row-actions" id="appUpdateOpenRow" style="display:none;justify-content:flex-end;margin-top:2px;">
+                <button class="mac-btn mac-btn-sm" id="appUpdateOpenBtn" type="button">在 Finder 中打开新版应用</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div>
           <div class="group-title">存储与缓存（支持移动硬盘）</div>
           <div class="inset-group" id="storageCard">
@@ -4881,12 +4960,133 @@
     if (appState?.root_only) renderRootOnlyPlan(appState.root_only);
   }
 
+  let latestUpdateStatus = null;
+  let lastUpdateInstalledPath = null;
+  let isUpdatingApp = false;
+
+  function renderAppUpdate(upd, busy) {
+    if (!upd) return;
+    latestUpdateStatus = upd;
+    if (typeof busy === 'boolean') isUpdatingApp = busy;
+
+    const curVer = document.getElementById('appUpdateCurVer');
+    const tag = document.getElementById('appUpdateTag');
+    const msg = document.getElementById('appUpdateMsg');
+    const meta = document.getElementById('appUpdateMeta');
+    const applyBtn = document.getElementById('appUpdateApplyBtn');
+    const checkBtn = document.getElementById('appUpdateCheckBtn');
+    const notesRow = document.getElementById('appUpdateNotesRow');
+    const notesEl = document.getElementById('appUpdateNotes');
+    const tbPill = document.getElementById('tbUpdatePill');
+
+    if (curVer) curVer.textContent = `v${upd.current_version || '0.1.0'}`;
+    if (msg) msg.textContent = upd.message || '尚未检查更新';
+
+    if (tag) {
+      tag.className = 'storage-tag';
+      if (upd.state === 'available') {
+        tag.classList.add('is-external');
+        tag.textContent = `新版 v${upd.latest_version || ''}`;
+      } else if (upd.state === 'up_to_date') {
+        tag.classList.add('is-custom');
+        tag.textContent = '已是最新';
+      } else if (upd.state === 'checking') {
+        tag.textContent = '检查中…';
+      } else if (upd.state === 'no_release') {
+        tag.textContent = '暂无发行版';
+      } else if (upd.state === 'auth_required' || upd.state === 'error') {
+        tag.classList.add('is-warn');
+        tag.textContent = upd.state === 'auth_required' ? '需登录 / 未发布' : '检查失败';
+      } else {
+        tag.textContent = '待检查';
+      }
+    }
+
+    if (meta) {
+      const parts = [];
+      if (upd.repo) parts.push(`仓库 ${upd.repo}`);
+      if (upd.asset_name) {
+        parts.push(upd.asset_size_display ? `${upd.asset_name} (${upd.asset_size_display})` : upd.asset_name);
+      }
+      if (upd.checked_at) parts.push(`上次检查 ${upd.checked_at}`);
+      if (parts.length > 0) {
+        meta.textContent = parts.join(' · ');
+        meta.style.display = '';
+      } else {
+        meta.style.display = 'none';
+      }
+    }
+
+    if (notesRow && notesEl) {
+      if (upd.has_update && upd.release_notes) {
+        notesEl.textContent = upd.release_notes;
+        notesRow.style.display = '';
+      } else {
+        notesRow.style.display = 'none';
+      }
+    }
+
+    if (applyBtn) {
+      const canDownload = Boolean(upd.has_update && upd.asset_download_url);
+      applyBtn.style.display = canDownload ? '' : 'none';
+      applyBtn.disabled = isUpdatingApp || !canDownload;
+      applyBtn.textContent = isUpdatingApp
+        ? '更新中…'
+        : (upd.can_self_replace ? '更新并重启' : '下载新版 .app');
+    }
+    if (checkBtn) {
+      checkBtn.disabled = isUpdatingApp;
+    }
+
+    if (tbPill) {
+      if (upd.has_update && upd.latest_version) {
+        tbPill.textContent = `发现新版 v${upd.latest_version}`;
+        tbPill.style.display = '';
+      } else {
+        tbPill.style.display = 'none';
+      }
+    }
+  }
+
+  function renderAppUpdateProgress(p) {
+    if (!p) return;
+    const wrap = document.getElementById('appUpdateProgWrap');
+    const step = document.getElementById('appUpdateProgStep');
+    const meta = document.getElementById('appUpdateProgMeta');
+    const bar = document.getElementById('appUpdateProgBar');
+    const openRow = document.getElementById('appUpdateOpenRow');
+    if (wrap) wrap.style.display = '';
+    if (step) step.textContent = p.step || '';
+    if (meta) {
+      const speedPart = p.speed_text ? ` · ${p.speed_text}` : '';
+      meta.textContent = `${p.pct ?? 0}%${speedPart}`;
+    }
+    if (bar) {
+      bar.style.width = `${p.pct ?? 0}%`;
+      bar.classList.toggle('is-success', p.state === 'relaunching' || p.state === 'downloaded');
+    }
+    if (p.installed_path) {
+      lastUpdateInstalledPath = p.installed_path;
+    }
+    if (openRow) {
+      openRow.style.display = (p.state === 'downloaded' && lastUpdateInstalledPath) ? 'flex' : 'none';
+    }
+    if (p.state === 'downloaded' || p.state === 'error') {
+      isUpdatingApp = false;
+      if (latestUpdateStatus) renderAppUpdate(latestUpdateStatus, false);
+    } else if (p.state === 'relaunching') {
+      isUpdatingApp = true;
+      if (latestUpdateStatus) renderAppUpdate(latestUpdateStatus, true);
+    }
+  }
+
   async function loadInitialState() {
     const res = await fetch('/api/state');
     appState = await res.json();
     renderDevice(appState.device);
     renderEnv(appState.env);
     renderStorage(appState.storage);
+    if (appState.update) renderAppUpdate(appState.update, Boolean(appState.update_busy));
     renderPackageAndPlan(appState.package, appState.plan);
     renderCatalog(appState.catalog);
     renderRootState(appState.root);
@@ -5428,6 +5628,78 @@
   }));
 
   // Env check & download buttons
+  document.getElementById('tbUpdatePill')?.addEventListener('click', () => {
+    activate('env');
+    document.getElementById('appUpdateCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  document.getElementById('appUpdateCheckBtn')?.addEventListener('click', async () => {
+    const btn = document.getElementById('appUpdateCheckBtn');
+    const tag = document.getElementById('appUpdateTag');
+    if (btn) btn.disabled = true;
+    if (tag) { tag.className = 'storage-tag'; tag.textContent = '检查中…'; }
+    try {
+      const res = await fetch('/api/update/check', { method: 'POST' });
+      const data = await res.json();
+      if (data.update) {
+        if (appState) appState.update = data.update;
+        renderAppUpdate(data.update, isUpdatingApp);
+      }
+    } finally {
+      if (btn) btn.disabled = isUpdatingApp;
+    }
+  });
+
+  document.getElementById('appUpdateApplyBtn')?.addEventListener('click', async () => {
+    if (isUpdatingApp) return;
+    isUpdatingApp = true;
+    if (latestUpdateStatus) renderAppUpdate(latestUpdateStatus, true);
+    renderAppUpdateProgress({
+      state: 'downloading',
+      pct: 1,
+      speed_text: '启动中…',
+      step: '正在向 GitHub 请求最新发行版安装包…',
+    });
+    try {
+      const res = await fetch('/api/update/apply', { method: 'POST' });
+      const data = await res.json();
+      if (!data.ok) {
+        renderAppUpdateProgress({
+          state: 'error',
+          pct: 0,
+          speed_text: '已中止',
+          step: data.error || '启动更新失败',
+        });
+      }
+    } catch (err) {
+      renderAppUpdateProgress({
+        state: 'error',
+        pct: 0,
+        speed_text: '失败',
+        step: `请求更新接口失败：${err}`,
+      });
+    }
+  });
+
+  document.getElementById('appUpdateReleaseBtn')?.addEventListener('click', async () => {
+    const url = latestUpdateStatus?.html_url || 'https://github.com/sivyrn/flyme-shift/releases';
+    await fetch('/api/open-url', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url }),
+    });
+  });
+
+  document.getElementById('appUpdateOpenBtn')?.addEventListener('click', async () => {
+    if (!lastUpdateInstalledPath) return;
+    const parent = lastUpdateInstalledPath.replace(/\/[^/]+$/, '');
+    await fetch('/api/open-finder', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path: parent || lastUpdateInstalledPath }),
+    });
+  });
+
   document.getElementById('envRecheckBtn').addEventListener('click', async () => {
     const btn = document.getElementById('envRecheckBtn');
     btn.disabled = true;
@@ -5772,6 +6044,11 @@
           updateFlashBtnState();
           if (d.state === 'done' && !d.dry_run) refreshStorageStatus();
         }
+      } else if (msg.type === 'app_update_status') {
+        if (appState) appState.update = msg.data;
+        renderAppUpdate(msg.data, isUpdatingApp);
+      } else if (msg.type === 'app_update_progress') {
+        renderAppUpdateProgress(msg.data);
       } else if (msg.type === 'backup') {
         const d = msg.data;
         document.getElementById('backupBar').style.width = d.pct + '%';
