@@ -29,81 +29,56 @@
         letter-spacing: 0.02em;
       }
 
-      /* Cycle: 6.4s seamless loop matching ui/index.html intro rhythm */
-      @keyframes segFlymeIn {
-        0%      { opacity: 0; transform: translateY(16px); filter: blur(9px); }
-        13%     { opacity: 1; transform: translateY(0px);  filter: blur(0px); }
-        86%     { opacity: 1; transform: translateY(0px);  filter: blur(0px); }
-        95%,100%{ opacity: 0; transform: translateY(-4px); filter: blur(4px); }
-      }
-      @keyframes segShiftIn {
-        0%, 3%  { opacity: 0; transform: translateY(16px); filter: blur(9px); }
-        16%     { opacity: 1; transform: translateY(0px);  filter: blur(0px); }
-        86%     { opacity: 1; transform: translateY(0px);  filter: blur(0px); }
-        95%,100%{ opacity: 0; transform: translateY(-4px); filter: blur(4px); }
+      /* Play-once intro matching ui/index.html (settles permanently; only ambient aurora breathes) */
+      @keyframes segIn {
+        0%   { opacity: 0; transform: translateY(16px); filter: blur(9px); }
+        100% { opacity: 1; transform: translateY(0px);  filter: blur(0px); }
       }
       @keyframes segByIn {
-        0%, 7%  { opacity: 0; transform: translateY(12px); filter: blur(7px); }
-        20%     { opacity: 1; transform: translateY(0px);  filter: blur(0px); }
-        86%     { opacity: 1; transform: translateY(0px);  filter: blur(0px); }
-        95%,100%{ opacity: 0; transform: translateY(-4px); filter: blur(4px); }
+        0%   { opacity: 0; transform: translateY(12px); filter: blur(7px); }
+        100% { opacity: 1; transform: translateY(0px);  filter: blur(0px); }
       }
-      @keyframes sigFade {
-        0%, 14% { opacity: 0; }
-        16%     { opacity: 1; }
-        86%     { opacity: 1; }
-        95%,100%{ opacity: 0; }
-      }
-      @keyframes sigStrokeMain {
-        0%, 15% { stroke-dashoffset: 100; }
-        30.5%   { stroke-dashoffset: 0; }
-        100%    { stroke-dashoffset: 0; }
-      }
-      @keyframes sigStrokeDot {
-        0%, 30.5% { stroke-dashoffset: 100; }
-        33.5%     { stroke-dashoffset: 0; }
-        100%      { stroke-dashoffset: 0; }
+      @keyframes sigStroke {
+        0%   { stroke-dashoffset: 100; }
+        100% { stroke-dashoffset: 0; }
       }
       @keyframes nibVis {
-        0%, 14.5% { opacity: 0; }
-        16.5%     { opacity: 0.95; }
-        30%       { opacity: 0.95; }
-        33.5%     { opacity: 0; }
-        100%      { opacity: 0; }
+        0%   { opacity: 0; }
+        12%  { opacity: 0.95; }
+        86%  { opacity: 0.95; }
+        100% { opacity: 0; }
       }
       @keyframes tagIn {
-        0%, 26% { opacity: 0; transform: translateY(6px); }
-        38%     { opacity: 1; transform: translateY(0px); }
-        86%     { opacity: 1; transform: translateY(0px); }
-        95%,100%{ opacity: 0; transform: translateY(0px); }
+        0%   { opacity: 0; transform: translateY(6px); }
+        100% { opacity: 1; transform: translateY(0px); }
       }
       @keyframes orbDriftA {
         0%, 100% { transform: translate(0px, 0px) scale(1); }
-        50%      { transform: translate(26px, -10px) scale(1.07); }
+        50%      { transform: translate(24px, -9px) scale(1.06); }
       }
       @keyframes orbDriftB {
         0%, 100% { transform: translate(0px, 0px) scale(1); }
-        50%      { transform: translate(-24px, 12px) scale(1.08); }
+        50%      { transform: translate(-22px, 11px) scale(1.07); }
       }
 
-      .anim-flyme { animation: segFlymeIn 6.4s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
-      .anim-shift { animation: segShiftIn 6.4s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
-      .anim-by    { animation: segByIn    6.4s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
-      .anim-sig   { animation: sigFade    6.4s ease infinite; }
-      .anim-tag   { animation: tagIn      6.4s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+      .anim-flyme { opacity: 0; animation: segIn   0.90s cubic-bezier(0.22, 1, 0.36, 1) 0.00s 1 forwards; }
+      .anim-shift { opacity: 0; animation: segIn   0.90s cubic-bezier(0.22, 1, 0.36, 1) 0.15s 1 forwards; }
+      .anim-by    { opacity: 0; animation: segByIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.42s 1 forwards; }
+      .anim-sig   { opacity: 1; }
+      .anim-tag   { opacity: 0; animation: tagIn   0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.55s 1 forwards; }
       .pen-main   {
         stroke-dasharray: 100;
         stroke-dashoffset: 100;
-        animation: sigStrokeMain 6.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+        animation: sigStroke 1.00s cubic-bezier(0.45, 0, 0.55, 1) 0.95s 1 forwards;
       }
       .pen-dot    {
         stroke-dasharray: 100;
         stroke-dashoffset: 100;
-        animation: sigStrokeDot 6.4s ease-out infinite;
+        animation: sigStroke 0.18s ease-out 1.95s 1 forwards;
       }
-      .pen-nib    { animation: nibVis 6.4s linear infinite; }
-      .orb-a      { animation: orbDriftA 9s ease-in-out infinite; }
-      .orb-b      { animation: orbDriftB 11s ease-in-out infinite; }
+      .pen-nib    { opacity: 0; animation: nibVis 1.18s linear 0.95s 1 forwards; }
+      .orb-a      { animation: orbDriftA 10s ease-in-out infinite; }
+      .orb-b      { animation: orbDriftB 12s ease-in-out infinite; }
     </style>
 
     <linearGradient id="cardBg" x1="0" y1="0" x2="0" y2="1">
@@ -177,9 +152,9 @@
       <g class="pen-nib">
         <circle cx="0" cy="0" r="4.6" fill="rgba(0, 140, 255, 0.28)"/>
         <circle cx="0" cy="0" r="1.7" fill="#008CFF"/>
-        <animateMotion dur="6.4s" repeatCount="indefinite"
-          keyPoints="0;0;1;1" keyTimes="0;0.15;0.305;1" calcMode="spline"
-          keySplines="0 0 1 1; 0.45 0 0.55 1; 0 0 1 1"
+        <animateMotion begin="0.95s" dur="1.00s" repeatCount="1" fill="freeze"
+          keyPoints="0;1" keyTimes="0;1" calcMode="spline"
+          keySplines="0.45 0 0.55 1"
           path="M 16.5 -13.2 C 15.0 -16.2, 8.2 -16.4, 6.2 -12.4 C 4.6 -9.4, 13.8 -8.0, 14.2 -3.4 C 14.4 0.4, 5.2 1.2, 1.4 -1.6 C -0.2 -2.8, 1.8 -5.4, 5.2 -4.6 C 10.0 -3.4, 16.2 -3.8, 19.8 -7.2 L 17.8 -0.4 C 19.8 0.2, 22.8 -3.6, 25.0 -7.2 C 26.2 -4.6, 26.4 -0.4, 27.6 0.2 C 30.2 -1.2, 32.8 -5.8, 33.4 -8.4 C 32.2 -5.8, 33.4 -1.0, 35.0 -0.4 C 37.2 -1.6, 39.2 -5.2, 40.4 -7.4 C 38.4 -1.8, 36.2 6.8, 33.6 9.4 C 30.6 10.4, 29.2 7.2, 31.6 3.8 C 35.0 0.2, 42.4 -4.0, 46.2 -9.6 C 47.4 -7.8, 49.4 -7.4, 49.6 -6.2 L 46.8 -0.4 C 49.2 0.2, 51.6 -4.6, 53.2 -7.4 L 51.4 -0.4 C 53.4 -4.2, 56.2 -7.4, 58.2 -7.2 C 59.0 -6.4, 57.6 -1.6, 58.6 -0.2 C 60.2 0.4, 62.2 -1.8, 63.4 -3.6"/>
       </g>
     </g>
