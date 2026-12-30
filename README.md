@@ -37,7 +37,7 @@
   <tr>
     <td width="50%" align="center">
       <img src="assets/readme/preview-overview.png" alt="Flyme Shift 概览与线刷主界面" width="100%" /><br />
-      <sub><strong>概览与线刷</strong> · 极光动效舞台、安全分区摘要与双确认门禁</sub>
+      <sub><strong>概览与线刷</strong> · 分区计划摘要、实时刷写进度与双确认保护</sub>
     </td>
     <td width="50%" align="center">
       <img src="assets/readme/preview-downloads.png" alt="官方固件下载库" width="100%" /><br />
